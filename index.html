@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cookbook</title>
+<meta name="description" content="A personal cookbook. Save recipes you find online, look them up in one place.">
+<meta name="theme-color" content="#fafaf9">
+<style>
+  :root{
+    --bg:#fafaf9; --surface:#ffffff; --ink:#1b1b19; --ink-2:#5c5c56; --ink-3:#6d6d66;
+    --line:#e4e4df; --line-2:#d2d2cb;
+    --accent:oklch(0.52 0.085 148); --accent-tint:oklch(0.96 0.02 148); --accent-line:oklch(0.86 0.04 148);
+    --danger:oklch(0.52 0.14 25);
+    --sans:"Helvetica Neue",Helvetica,"Segoe UI",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --r:6px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font:400 16px/1.45 var(--sans);
+    -webkit-text-size-adjust:100%; text-wrap:pretty;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  a{color:var(--accent);text-decoration:none}
+  a:hover{color:var(--ink);text-decoration:underline}
+  ::selection{background:var(--accent-tint)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button,input,textarea,select{font:inherit;color:inherit}
+
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+
+  /* ---- app bar ---- */
+  header.bar{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line);
+  }
+  .bar-row{display:flex;align-items:center;gap:12px;height:52px}
+  .brand{display:flex;align-items:baseline;gap:8px;font-weight:700;letter-spacing:-.01em;font-size:17px}
+  .brand span{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink-3);letter-spacing:.06em}
+  .bar-row .spacer{flex:1}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r);
+    background:var(--surface);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--ink-3)}
+  .btn:active{background:#f1f1ee}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:oklch(0.46 0.085 148);border-color:oklch(0.46 0.085 148)}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+  .btn-ghost:hover{background:#f0f0ec;border-color:transparent;color:var(--ink)}
+  .btn-danger{color:var(--danger);border-color:var(--line-2)}
+  .btn-danger:hover{border-color:var(--danger)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn-sm{height:28px;padding:0 9px;font-size:13px}
+
+  /* ---- search ---- */
+  .searchbar{display:flex;gap:8px;padding:10px 0 12px}
+  .input{
+    width:100%;height:38px;padding:0 10px;background:var(--surface);
+    border:1px solid var(--line-2);border-radius:var(--r);
+  }
+  .input:focus{border-color:var(--accent)}
+  textarea.input{height:auto;padding:9px 10px;line-height:1.5;resize:vertical}
+
+  /* ---- list ---- */
+  .list{display:flex;flex-direction:column;gap:8px;padding-bottom:40px}
+  .card{
+    display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;cursor:pointer;
+  }
+  .card .body{flex:1;min-width:0}
+  .card .thumb{
+    flex:none;width:60px;height:60px;border-radius:var(--r);object-fit:cover;
+    background:#f0f0ec;border:1px solid var(--line);
+  }
+  .card:hover{border-color:var(--accent-line);background:var(--accent-tint)}
+  .card h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .card .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px}
+  .empty{
+    border:1px dashed var(--line-2);border-radius:var(--r);padding:28px 20px;text-align:center;
+    color:var(--ink-2);background:repeating-linear-gradient(135deg,#fff,#fff 6px,#fafaf9 6px,#fafaf9 12px);
+  }
+  .empty p{margin:0 0 14px}
+
+  /* ---- detail ---- */
+  .detail{padding-bottom:60px}
+  .detail h1{margin:18px 0 8px;font-size:27px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+  .hero{
+    display:block;width:100%;max-height:300px;object-fit:cover;margin:14px 0 2px;
+    border:1px solid var(--line);border-radius:var(--r);background:#f0f0ec;
+  }
+  .imgpick{display:flex;gap:12px;align-items:flex-start}
+  .imgpick .prev{
+    width:88px;height:88px;flex:none;border-radius:var(--r);object-fit:cover;
+    border:1px solid var(--line-2);background:repeating-linear-gradient(135deg,#fff,#fff 5px,#f4f4f1 5px,#f4f4f1 10px);
+  }
+  .imgpick .col{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .imgpick .row{display:flex;gap:8px;flex-wrap:wrap}
+  .facts{display:flex;flex-wrap:wrap;gap:6px 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+  .fact b{display:block;font:inherit;font-weight:600;font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0;font-family:var(--sans)}
+  h3.sec{margin:24px 0 10px;font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:400}
+  ul.ing{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  ul.ing li{padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:14px}
+  ol.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.55}
+  ol.steps li::before{
+    content:counter(s);font-family:var(--mono);font-size:12px;color:var(--accent);
+    border:1px solid var(--accent-line);border-radius:999px;width:24px;height:24px;
+    display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+  .notes{background:var(--accent-tint);border:1px solid var(--accent-line);border-radius:var(--r);padding:12px 14px;font-size:15px;white-space:pre-wrap}
+  .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+  .src{font-size:13px;word-break:break-all}
+
+  /* ---- form ---- */
+  .form{padding:16px 0 60px;display:flex;flex-direction:column;gap:16px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+  .field .hint{font-size:12px;color:var(--ink-3)}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+  .paste{border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:12px}
+  .paste-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:8px}
+  .sticky-actions{
+    position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 90%,transparent);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);
+    display:flex;gap:8px;padding:10px 0;margin-top:8px;
+  }
+
+  /* ---- cook mode ---- */
+  .cook{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+  .cook-top{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+  .cook-top .t{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cook-body{flex:1;overflow-y:auto;padding:20px 20px 24px;-webkit-overflow-scrolling:touch}
+  .cook-body .inner{max-width:680px;margin:0 auto}
+  .cook-step{font-size:26px;line-height:1.35;letter-spacing:-.01em}
+  .cook-ing{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+  .chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:17px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+  .chk.done{color:var(--ink-3);text-decoration:line-through}
+  .cook-nav{display:flex;align-items:center;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .cook-nav .btn{height:46px;flex:1;font-size:16px}
+  .cook-nav .pos{font-family:var(--mono);font-size:12px;color:var(--ink-3);flex:none;min-width:52px;text-align:center}
+
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99;
+    background:var(--ink);color:#fff;padding:9px 14px;border-radius:var(--r);font-size:14px;
+    opacity:0;pointer-events:none;transition:opacity .18s,bottom .18s;
+  }
+  .toast.on{opacity:1;bottom:30px}
+  .hide{display:none !important}
+
+  @media print{
+    header.bar,.detail-actions,.searchbar{display:none}
+    body{background:#fff}
+    .notes{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-row">
+    <div class="brand" id="brandHome" role="button" tabindex="0">Cookbook <span id="count"></span></div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost btn-sm" id="btnData">Data</button>
+    <button class="btn btn-primary btn-sm" id="btnAdd">+ Add recipe</button>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" class="hide">
+
+<script>
+/* ============================================================
+   Cookbook — single-file personal recipe app
+   Data: array of recipe objects in localStorage under KEY.
+   Recipe: {id,name,source,image,servings,prep,cook,ingredients:[],steps:[],notes,created}
+   Export/Import is plain JSON — that file is the portable format.
+   ============================================================ */
+const KEY = 'cookbook.recipes.v1';
+const $ = (s, r = document) => r.querySelector(s);
+const view = $('#view');
+
+const SEED = [{
+  id: 'seed-garlic-oil-pasta',
+  name: 'Garlic Oil Pasta',
+  source: '',
+  servings: '2',
+  prep: '5 min',
+  cook: '15 min',
+  ingredients: ['200 g spaghetti', '4 cloves garlic, thinly sliced', '5 tbsp olive oil', '1 tsp chilli flakes', 'Handful parsley, chopped', 'Salt', 'Parmesan, to serve'],
+  steps: [
+    'Boil the pasta in well-salted water until just short of al dente. Save a cup of the water before draining.',
+    'Meanwhile warm the olive oil in a wide pan over low heat and add the garlic. Cook gently until pale gold — do not brown it.',
+    'Add the chilli flakes, then the drained pasta and a splash of pasta water. Toss hard for a minute until the sauce clings.',
+    'Off the heat, fold in the parsley. Serve with parmesan.'
+  ],
+  notes: 'Sample recipe — delete it once you have your own. Low heat on the garlic is the whole trick.',
+  created: Date.now()
+}];
+
+let recipes = load();
+let state = { route: 'list', id: null, q: '', step: 0, checked: {} };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { console.warn('Could not read saved recipes', e); }
+  return SEED.slice();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(recipes)); }
+  catch (e) { toast('Could not save — storage full or blocked'); }
+}
+function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+function byId(id) { return recipes.find(r => r.id === id); }
+
+/* ---------- routing (hash so back button works on phone) ---------- */
+function go(route, id) {
+  state.route = route; state.id = id || null; state.step = 0; state.checked = {};
+  const h = route === 'list' ? '' : route === 'detail' ? '#/r/' + id : route === 'edit' ? '#/edit/' + (id || 'new') : '#/cook/' + id;
+  if (location.hash !== h) {
+    try { history.pushState(null, '', location.pathname + location.search + h); }
+    catch (e) { location.hash = h; } // file:// in some browsers blocks pushState
+  }
+  render();
+}
+function readHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const p = h.split('/');
+  if (p[0] === 'r' && p[1]) return { route: 'detail', id: p[1] };
+  if (p[0] === 'edit') return { route: 'edit', id: p[1] === 'new' ? null : p[1] };
+  if (p[0] === 'cook' && p[1]) return { route: 'cook', id: p[1] };
+  return { route: 'list', id: null };
+}
+function onNav() { Object.assign(state, readHash(), { step: 0 }); render(); }
+window.addEventListener('popstate', onNav);
+window.addEventListener('hashchange', onNav);
+
+/* ---------- render ---------- */
+function render() {
+  $('#count').textContent = recipes.length ? recipes.length + (recipes.length === 1 ? ' recipe' : ' recipes') : '';
+  document.querySelectorAll('.cook').forEach(n => n.remove());
+  if (state.route === 'detail' && !byId(state.id)) state.route = 'list';
+  if (state.route === 'cook' && !byId(state.id)) state.route = 'list';
+  ({ list: renderList, detail: renderDetail, edit: renderEdit, cook: renderCook }[state.route] || renderList)();
+  if (state.route !== 'cook') window.scrollTo(0, 0);
+}
+
+function renderList() {
+  const q = state.q.trim().toLowerCase();
+  const hits = recipes
+    .filter(r => !q || r.name.toLowerCase().includes(q) || (r.ingredients || []).some(i => i.toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  view.innerHTML = `
+    <div class="searchbar">
+      <input class="input" id="q" type="search" placeholder="Search by name or ingredient" value="${esc(state.q)}" autocomplete="off">
+    </div>
+    <div class="list">
+      ${hits.length ? hits.map(r => `
+        <button class="card" data-id="${esc(r.id)}">
+          ${r.image ? `<img class="thumb" src="${esc(r.image)}" alt="" loading="lazy">` : ''}
+          <div class="body">
+          <h2>${esc(r.name)}</h2>
+          <div class="meta mono">
+            ${totalTime(r) ? `<span>${esc(totalTime(r))}</span>` : ''}
+            ${r.servings ? `<span>Serves ${esc(r.servings)}</span>` : ''}
+            <span>${(r.ingredients || []).length} ingredients</span>
+            <span>${(r.steps || []).length} steps</span>
+          </div>
+          </div>
+        </button>`).join('') : `
+        <div class="empty">
+          <p>${q ? 'Nothing matches “' + esc(state.q) + '”.' : 'No recipes yet. Paste one in and it gets split into ingredients and steps for you.'}</p>
+          ${q ? '' : '<button class="btn btn-primary" id="emptyAdd">+ Add your first recipe</button>'}
+        </div>`}
+    </div>`;
+
+  const qi = $('#q');
+  qi.addEventListener('input', e => { state.q = e.target.value; const p = qi.selectionStart; renderList(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); });
+  view.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => go('detail', c.dataset.id)));
+  if ($('#emptyAdd')) $('#emptyAdd').addEventListener('click', () => go('edit', null));
+}
+
+function totalTime(r) {
+  const parts = [r.prep && 'Prep ' + r.prep, r.cook && 'Cook ' + r.cook].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function renderDetail() {
+  const r = byId(state.id);
+  view.innerHTML = `
+    <div class="detail">
+      <button class="btn btn-ghost btn-sm" id="back">← All recipes</button>
+      <h1>${esc(r.name)}</h1>
+      ${r.image ? `<img class="hero" src="${esc(r.image)}" alt="${esc(r.name)}">` : ''}
+      <div class="facts mono">
+        ${r.servings ? `<div class="fact">Serves<b>${esc(r.servings)}</b></div>` : ''}
+        ${r.prep ? `<div class="fact">Prep<b>${esc(r.prep)}</b></div>` : ''}
+        ${r.cook ? `<div class="fact">Cook<b>${esc(r.cook)}</b></div>` : ''}
+        ${r.source ? `<div class="fact">Source<b><a class="src" href="${esc(r.source)}" target="_blank" rel="noopener">${esc(shortUrl(r.source))}</a></b></div>` : ''}
+      </div>
+
+      ${(r.ingredients || []).length ? `<h3 class="sec">Ingredients</h3>
+      <ul class="ing">${r.ingredients.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
+
+      ${(r.steps || []).length ? `<h3 class="sec">Method</h3>
+      <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
+
+      ${r.notes ? `<h3 class="sec">My notes</h3><div class="notes">${esc(r.notes)}</div>` : ''}
+
+      <div class="detail-actions">
+        <button class="btn btn-primary" id="cook">Cooking mode</button>
+        <button class="btn" id="edit">Edit</button>
+        <button class="btn" id="print">Print</button>
+        <button class="btn btn-danger" id="del">Delete</button>
+      </div>
+    </div>`;
+  $('#back').addEventListener('click', () => go('list'));
+  $('#cook').addEventListener('click', () => go('cook', r.id));
+  $('#edit').addEventListener('click', () => go('edit', r.id));
+  $('#print').addEventListener('click', () => window.print());
+  $('#del').addEventListener('click', () => {
+    if (!confirm('Delete “' + r.name + '”? This cannot be undone.')) return;
+    recipes = recipes.filter(x => x.id !== r.id); save(); toast('Deleted'); go('list');
+  });
+}
+function shortUrl(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+
+/* ---------- add / edit ---------- */
+function renderEdit() {
+  const r = state.id ? byId(state.id) : { name: '', source: '', image: '', servings: '', prep: '', cook: '', ingredients: [], steps: [], notes: '' };
+  const isNew = !state.id;
+  view.innerHTML = `
+    <div class="form">
+      <button class="btn btn-ghost btn-sm" id="back" style="align-self:flex-start">← Cancel</button>
+
+      ${isNew ? `<div class="paste">
+        <div class="paste-head">
+          <span class="mono">Paste from a website</span>
+          <button class="btn btn-sm" id="split">Split it up →</button>
+        </div>
+        <textarea class="input" id="blob" rows="7" placeholder="Paste the whole recipe here — title, ingredients, instructions, times. Then hit “Split it up”; you can fix anything after."></textarea>
+        <div class="hint" style="margin-top:6px">Reads headings like “Ingredients” / “Instructions”, bullets, numbered steps, “Serves 4”, “Prep 10 min”.</div>
+      </div>` : ''}
+
+      <div class="field">
+        <label for="f-name">Dish name</label>
+        <input class="input" id="f-name" value="${esc(r.name)}" placeholder="e.g. Miso butter salmon">
+      </div>
+
+      <div class="grid3">
+        <div class="field"><label for="f-serv">Serves</label><input class="input" id="f-serv" value="${esc(r.servings)}" placeholder="4"></div>
+        <div class="field"><label for="f-prep">Prep</label><input class="input" id="f-prep" value="${esc(r.prep)}" placeholder="10 min"></div>
+        <div class="field"><label for="f-cook">Cook</label><input class="input" id="f-cook" value="${esc(r.cook)}" placeholder="25 min"></div>
+      </div>
+
+      <div class="field">
+        <label for="f-ing">Ingredients</label>
+        <textarea class="input" id="f-ing" rows="8" placeholder="One per line">${esc((r.ingredients || []).join('\n'))}</textarea>
+        <span class="hint">One per line.</span>
+      </div>
+
+      <div class="field">
+        <label for="f-steps">Method</label>
+        <textarea class="input" id="f-steps" rows="10" placeholder="One step per line — blank lines are fine">${esc((r.steps || []).join('\n\n'))}</textarea>
+        <span class="hint">One step per line (or separated by blank lines).</span>
+      </div>
+
+      <div class="field">
+        <label for="f-notes">My notes</label>
+        <textarea class="input" id="f-notes" rows="3" placeholder="Halve the sugar, use a wider pan…">${esc(r.notes || '')}</textarea>
+      </div>
+
+      <div class="field">
+        <label>Photo</label>
+        <div class="imgpick">
+          <img class="prev" id="f-img-prev" alt="" ${r.image ? `src="${esc(r.image)}"` : ''}>
+          <div class="col">
+            <div class="row">
+              <button class="btn btn-sm" id="img-pick">Choose photo…</button>
+              <button class="btn btn-sm btn-danger" id="img-clear" ${r.image ? '' : 'disabled'}>Remove</button>
+            </div>
+            <input class="input" id="f-img-url" placeholder="…or paste an image URL">
+            <span class="hint">Photos are shrunk to ~900px and stored in this browser. A pasted URL is stored as a link instead — smaller, but breaks if the site removes it.</span>
+          </div>
+        </div>
+        <input type="file" id="f-img-file" accept="image/*" class="hide">
+      </div>
+
+      <div class="field">
+        <label for="f-src">Source link</label>
+        <input class="input" id="f-src" value="${esc(r.source || '')}" placeholder="https://…">
+      </div>
+
+      <div class="sticky-actions">
+        <button class="btn btn-primary" id="save" style="flex:1">${isNew ? 'Save recipe' : 'Save changes'}</button>
+        <button class="btn" id="cancel">Cancel</button>
+      </div>
+    </div>`;
+
+  const backFn = () => state.id ? go('detail', state.id) : go('list');
+  $('#back').addEventListener('click', backFn);
+  $('#cancel').addEventListener('click', backFn);
+
+  /* photo */
+  let img = r.image || '';
+  const prev = $('#f-img-prev'), clearBtn = $('#img-clear');
+  const setImg = v => {
+    img = v || '';
+    if (img) prev.src = img; else prev.removeAttribute('src');
+    clearBtn.disabled = !img;
+  };
+  $('#img-pick').addEventListener('click', () => $('#f-img-file').click());
+  clearBtn.addEventListener('click', () => { setImg(''); $('#f-img-url').value = ''; });
+  $('#f-img-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { setImg(await shrinkImage(f)); toast('Photo added'); }
+    catch (err) { toast('Could not read that image'); }
+    e.target.value = '';
+  });
+  $('#f-img-url').addEventListener('change', e => {
+    const u = e.target.value.trim();
+    if (u) setImg(u);
+  });
+  if ($('#split')) $('#split').addEventListener('click', () => {
+    const p = parseBlob($('#blob').value);
+    if (!p) { toast('Nothing to split — paste some text first'); return; }
+    if (p.name && !$('#f-name').value) $('#f-name').value = p.name;
+    if (p.ingredients.length) $('#f-ing').value = p.ingredients.join('\n');
+    if (p.steps.length) $('#f-steps').value = p.steps.join('\n\n');
+    if (p.servings) $('#f-serv').value = p.servings;
+    if (p.prep) $('#f-prep').value = p.prep;
+    if (p.cook) $('#f-cook').value = p.cook;
+    if (p.source) $('#f-src').value = p.source;
+    toast(`Found ${p.ingredients.length} ingredients, ${p.steps.length} steps`);
+    window.scrollTo(0, $('#f-name').getBoundingClientRect().top + window.scrollY - 70);
+  });
+
+  $('#save').addEventListener('click', () => {
+    const name = $('#f-name').value.trim();
+    if (!name) { toast('Give it a name first'); $('#f-name').focus(); return; }
+    const rec = {
+      id: state.id || uid(),
+      name,
+      source: $('#f-src').value.trim(),
+      image: img,
+      servings: $('#f-serv').value.trim(),
+      prep: $('#f-prep').value.trim(),
+      cook: $('#f-cook').value.trim(),
+      ingredients: lines($('#f-ing').value),
+      steps: $('#f-steps').value.split(/\n\s*\n|\n/).map(s => s.trim()).filter(Boolean),
+      notes: $('#f-notes').value.trim(),
+      created: state.id ? (byId(state.id).created || Date.now()) : Date.now()
+    };
+    if (state.id) recipes = recipes.map(x => x.id === rec.id ? rec : x);
+    else recipes.push(rec);
+    save(); toast('Saved'); go('detail', rec.id);
+  });
+}
+function lines(t) { return t.split('\n').map(s => s.trim().replace(/^[-•*·–]\s*/, '')).filter(Boolean); }
+
+/* Shrink a picked photo to a data URL so it fits in localStorage. */
+function shrinkImage(file, max = 900, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = reject;
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = reject;
+      im.onload = () => {
+        const scale = Math.min(1, max / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(im.width * scale);
+        c.height = Math.round(im.height * scale);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- paste parser ---------- */
+function parseBlob(text) {
+  if (!text || !text.trim()) return null;
+  const out = { name: '', ingredients: [], steps: [], servings: '', prep: '', cook: '', source: '' };
+  const url = text.match(/https?:\/\/[^\s)"']+/);
+  if (url) out.source = url[0];
+
+  const raw = text.replace(/\r/g, '').split('\n').map(s => s.trim());
+  const keep = raw.filter(l => l && !/^https?:\/\//i.test(l));
+
+  const isIngHead = l => /^(ingredients?|you(?:'|’)?ll need|what you need|shopping list)\b[:.]?$/i.test(l);
+  const isStepHead = l => /^(instructions?|steps?|method|directions?|preparation|how to (make|cook)( it)?)\b[:.]?$/i.test(l);
+
+  let iIng = keep.findIndex(isIngHead);
+  let iStep = keep.findIndex(isStepHead);
+
+  // pull out meta lines anywhere in the text (short lines only, values must look like a time/number)
+  const meta = [];
+  const timeish = v => /^\d+(?:\s*[-–to]+\s*\d+)?\s*(?:min|mins|minute|minutes|hr|hrs|h|hour|hours|sec|secs|seconds)?\.?$/i.test(v.trim());
+  const numish = v => /^\d/.test(v.trim());
+  keep.forEach((l, i) => {
+    if (l.length > 48) return;
+    let m;
+    if ((m = l.match(/^(?:serves|servings|yield|makes)\s*[:\-]?\s*(.+)$/i)) && numish(m[1])) { out.servings = out.servings || m[1].replace(/\.$/, ''); meta.push(i); }
+    else if ((m = l.match(/^prep(?:aration)?(?:\s*time)?\s*[:\-]?\s*(.+)$/i)) && timeish(m[1])) { out.prep = out.prep || m[1]; meta.push(i); }
+    else if ((m = l.match(/^(?:cook|cooking|bake|baking)(?:\s*time)?\s*[:\-]?\s*(.+)$/i)) && timeish(m[1])) { out.cook = out.cook || m[1]; meta.push(i); }
+    else if ((m = l.match(/^total\s*time\s*[:\-]?\s*(.+)$/i)) && timeish(m[1])) { out.cook = out.cook || m[1]; meta.push(i); }
+  });
+  const body = keep.filter((_, i) => !meta.includes(i));
+  iIng = body.findIndex(isIngHead);
+  iStep = body.findIndex(isStepHead);
+
+  const clean = l => l.replace(/^[-•*·–]\s*/, '').replace(/^(?:step\s*)?\d{1,2}\s*[.):]\s*/i, '').trim();
+
+  if (iIng > -1 || iStep > -1) {
+    const first = Math.min(...[iIng, iStep].filter(i => i > -1));
+    out.name = body.slice(0, first).find(l => l.length > 1 && l.length < 90) || '';
+    if (iIng > -1) {
+      const end = iStep > iIng ? iStep : body.length;
+      out.ingredients = body.slice(iIng + 1, end).map(clean).filter(Boolean);
+    }
+    if (iStep > -1) {
+      const end = iIng > iStep ? iIng : body.length;
+      out.steps = body.slice(iStep + 1, end).map(clean).filter(Boolean);
+    }
+  } else {
+    // no headings: quantity-ish short lines are ingredients, prose is method
+    out.name = body[0] || '';
+    const rest = body.slice(1);
+    const looksIng = l => l.length < 80 && (/^[-•*·–]/.test(l) || /^\s*(\d+([\/.,]\d+)?|½|¼|¾|⅓|⅔)\s*\S/.test(l) || /\b(cup|cups|tbsp|tablespoon|tsp|teaspoon|g|kg|ml|l|oz|lb|clove|cloves|pinch|slice|slices|can|cans)\b/i.test(l));
+    const looksStep = l => /^\s*(?:step\s*)?\d{1,2}\s*[.):]/i.test(l) || (l.length > 80 && /[.!]$/.test(l));
+    rest.forEach(l => {
+      if (looksStep(l) && out.steps.length) out.steps.push(clean(l));
+      else if (looksStep(l) && !looksIng(l)) out.steps.push(clean(l));
+      else if (looksIng(l) && !out.steps.length) out.ingredients.push(clean(l));
+      else out.steps.push(clean(l));
+    });
+    out.steps = out.steps.filter(Boolean);
+  }
+  return out;
+}
+
+/* ---------- cooking mode ---------- */
+let wakeLock = null;
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch (e) { /* unsupported or denied — fine */ }
+}
+
+function renderCook() {
+  const r = byId(state.id);
+  const steps = (r.steps || []).length ? r.steps : ['No steps saved for this recipe yet.'];
+  const n = steps.length;
+  if (state.step >= n) state.step = n - 1;
+  keepAwake(true);
+
+  const el = document.createElement('div');
+  el.className = 'cook';
+  el.innerHTML = `
+    <div class="cook-top">
+      <button class="btn btn-ghost btn-sm" id="c-exit">✕ Exit</button>
+      <div class="t">${esc(r.name)}</div>
+    </div>
+    <div class="cook-body"><div class="inner">
+      <div class="mono" style="margin-bottom:12px">Step ${state.step + 1} of ${n}</div>
+      <div class="cook-step">${esc(steps[state.step])}</div>
+      ${(r.ingredients || []).length ? `<div class="cook-ing">
+        <div class="mono" style="margin-bottom:8px">Ingredients — tap to tick off</div>
+        ${r.ingredients.map((i, k) => `
+          <label class="chk ${state.checked[k] ? 'done' : ''}">
+            <input type="checkbox" data-k="${k}" ${state.checked[k] ? 'checked' : ''}>
+            <span>${esc(i)}</span>
+          </label>`).join('')}
+      </div>` : ''}
+    </div></div>
+    <div class="cook-nav">
+      <button class="btn" id="c-prev" ${state.step === 0 ? 'disabled' : ''}>← Back</button>
+      <div class="pos">${state.step + 1}/${n}</div>
+      <button class="btn btn-primary" id="c-next">${state.step === n - 1 ? 'Done' : 'Next →'}</button>
+    </div>`;
+  document.body.appendChild(el);
+
+  const exit = () => { keepAwake(false); go('detail', r.id); };
+  $('#c-exit', el).addEventListener('click', exit);
+  $('#c-prev', el).addEventListener('click', () => { state.step = Math.max(0, state.step - 1); renderCook(); });
+  $('#c-next', el).addEventListener('click', () => {
+    if (state.step === n - 1) exit();
+    else { state.step++; renderCook(); }
+  });
+  el.querySelectorAll('.chk input').forEach(cb => cb.addEventListener('change', () => {
+    state.checked[cb.dataset.k] = cb.checked;
+    cb.closest('.chk').classList.toggle('done', cb.checked);
+  }));
+}
+document.addEventListener('keydown', e => {
+  if (state.route !== 'cook') return;
+  if (e.key === 'ArrowRight') $('#c-next')?.click();
+  if (e.key === 'ArrowLeft') $('#c-prev')?.click();
+  if (e.key === 'Escape') $('#c-exit')?.click();
+});
+
+/* ---------- data: export / import ---------- */
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'recipes-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const data = JSON.parse(fr.result);
+      const list = Array.isArray(data) ? data : data.recipes;
+      if (!Array.isArray(list)) throw new Error('not a recipe list');
+      const merge = confirm('Merge with what you already have?\n\nOK = merge, Cancel = replace everything.');
+      const norm = list.map(x => ({
+        id: x.id || uid(), name: x.name || 'Untitled', source: x.source || '', image: x.image || '', servings: x.servings || '',
+        prep: x.prep || '', cook: x.cook || '',
+        ingredients: Array.isArray(x.ingredients) ? x.ingredients : lines(x.ingredients || ''),
+        steps: Array.isArray(x.steps) ? x.steps : lines(x.steps || ''),
+        notes: x.notes || '', created: x.created || Date.now()
+      }));
+      if (merge) {
+        const have = new Set(recipes.map(r => r.name.toLowerCase()));
+        recipes = recipes.concat(norm.filter(r => !have.has(r.name.toLowerCase())));
+      } else recipes = norm;
+      save(); toast('Imported ' + norm.length + ' recipes'); go('list');
+    } catch (err) { toast('That file is not a recipe JSON'); }
+    e.target.value = '';
+  };
+  fr.readAsText(f);
+});
+
+$('#btnData').addEventListener('click', () => {
+  const c = prompt('Data\n\n1 = Export all recipes as JSON\n2 = Import a recipes JSON file\n\nType 1 or 2:', '1');
+  if (c === '1') exportJSON();
+  if (c === '2') $('#fileIn').click();
+});
+$('#btnAdd').addEventListener('click', () => go('edit', null));
+$('#brandHome').addEventListener('click', () => go('list'));
+$('#brandHome').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go('list'); });
+
+Object.assign(state, readHash());
+render();
+</script>
+</body>
+</html>

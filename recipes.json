@@ -1,0 +1,27 @@
+[
+  {
+    "id": "seed-garlic-oil-pasta",
+    "name": "Garlic Oil Pasta",
+    "source": "",
+    "servings": "2",
+    "prep": "5 min",
+    "cook": "15 min",
+    "ingredients": [
+      "200 g spaghetti",
+      "4 cloves garlic, thinly sliced",
+      "5 tbsp olive oil",
+      "1 tsp chilli flakes",
+      "Handful parsley, chopped",
+      "Salt",
+      "Parmesan, to serve"
+    ],
+    "steps": [
+      "Boil the pasta in well-salted water until just short of al dente. Save a cup of the water before draining.",
+      "Meanwhile warm the olive oil in a wide pan over low heat and add the garlic. Cook gently until pale gold — do not brown it.",
+      "Add the chilli flakes, then the drained pasta and a splash of pasta water. Toss hard for a minute until the sauce clings.",
+      "Off the heat, fold in the parsley. Serve with parmesan."
+    ],
+    "notes": "Sample recipe — delete it once you have your own. Low heat on the garlic is the whole trick.",
+    "created": 1753900000000
+  }
+]
